@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הדגמת פרוטוקול תקשורת מאובטחת</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- 
+        Chosen Palette: "Tech Sapphire & Mint" - A modern, clean palette using shades of blue, gray, and a mint green accent for clarity and visual appeal.
+        Application Structure Plan: A single-page, step-by-step interactive visualization. The user clicks a "Next" button to advance through the 7 stages of the cryptographic protocol. The layout features a central "stage" with visual representations of the Client, Server, and data packets. A sidebar provides textual explanations for each step. This structure was chosen because the source report describes a sequential process, and a linear, guided exploration is the most effective way to teach and demonstrate this complex flow, ensuring the user understands each stage before moving to the next.
+        Visualization & Content Choices:
+        - Protocol Flow: Represented by Client/Server columns and animated "packets" moving between them. Goal: Show interaction. Method: HTML/CSS/JS. Justification: Clearly visualizes the communication direction.
+        - Certificate: An expandable HTML element. Goal: Organize/Inform. Interaction: Click to reveal components. Justification: Breaks down a complex data structure into understandable parts.
+        - Hashing/Verification: Visual text changes and icon indicators (✔/✘). Goal: Explain process. Interaction: Automatic animation. Justification: Simplifies an abstract concept.
+        - Key Exchange: Icons for keys (🔑) and locks (🔒). Goal: Explain process. Method: HTML Unicode characters. Justification: Uses universally understood metaphors for encryption.
+        - Data Transfer: Icons for images (🖼️). Goal: Show result. Method: HTML Unicode characters. Justification: Represents the final payload clearly.
+        CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+        }
+        .packet {
+            transition: all 1s ease-in-out;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .key-icon {
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+        }
+        .fade-in {
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+        .highlight-border {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.7);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-5xl font-bold text-blue-800">הדגמת פרוטוקול תקשורת מאובטחת</h1>
+            <p class="text-lg text-gray-600 mt-2">יישום אינטראקטיבי הממחיש הצפנה היברידית ואימות תעודות</p>
+        </header>
+
+        <main class="bg-white rounded-2xl shadow-xl p-4 md:p-6">
+            <!-- Stage Area -->
+            <div id="stage" class="relative min-h-[400px] md:min-h-[500px] flex items-center justify-around bg-gray-100 rounded-xl p-4 overflow-hidden mb-6">
+                <!-- Client -->
+                <div id="client-col" class="w-1/3 text-center p-4 flex flex-col items-center">
+                    <div class="bg-blue-600 text-white p-4 rounded-full w-20 h-20 flex items-center justify-center text-4xl mb-4 shadow-lg">💻</div>
+                    <h2 class="text-2xl font-bold">לקוח</h2>
+                    <div id="client-storage" class="mt-4 w-full bg-blue-50 p-3 rounded-lg min-h-[150px] border-2 border-dashed border-blue-200">
+                         <h3 class="font-semibold text-blue-800 border-b border-blue-200 pb-1 mb-2">אחסון הלקוח</h3>
+                         <div id="client-ca-key" class="hidden fade-in">
+                            <p>🔑 מפתח ציבורי של CA (מותקן מראש)</p>
+                         </div>
+                         <div id="client-aes-key" class="hidden fade-in">
+                            <p>🔑 מפתח AES (נוצר מקומית)</p>
+                         </div>
+                         <div id="client-images" class="hidden fade-in">
+                            <p>🖼️ תמונות מפוענחות</p>
+                         </div>
+                    </div>
+                </div>
+
+                <!-- Center Area for Packets -->
+                <div id="center-stage" class="absolute inset-0 flex items-center justify-center">
+                </div>
+
+                <!-- Server -->
+                <div id="server-col" class="w-1/3 text-center p-4 flex flex-col items-center">
+                     <div class="bg-gray-700 text-white p-4 rounded-full w-20 h-20 flex items-center justify-center text-4xl mb-4 shadow-lg">🗄️</div>
+                     <h2 class="text-2xl font-bold">שרת</h2>
+                     <div id="server-storage" class="mt-4 w-full bg-gray-200 p-3 rounded-lg min-h-[150px] border-2 border-dashed border-gray-300">
+                        <h3 class="font-semibold text-gray-800 border-b border-gray-300 pb-1 mb-2">אחסון השרת</h3>
+                        <div id="server-keys" class="hidden fade-in">
+                            <p>🔑 מפתח ציבורי של השרת</p>
+                            <p>🔒 מפתח פרטי של השרת</p>
+                        </div>
+                        <div id="server-aes-key" class="hidden fade-in">
+                            <p>🔑 מפתח AES (התקבל מהלקוח)</p>
+                         </div>
+                     </div>
+                </div>
+            </div>
+
+            <!-- Controls and Explanation Area -->
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-2/3">
+                    <div id="explanation-box" class="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-lg h-full">
+                        <h3 id="explanation-title" class="text-2xl font-bold text-blue-900 mb-3">ברוכים הבאים!</h3>
+                        <p id="explanation-text" class="text-lg leading-relaxed">יישום זה ידגים את תהליך התקשורת המאובטחת בין לקוח לשרת. לחצו על כפתור "התחל פרוטוקול" כדי להתחיל את השלב הראשון.</p>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/3 flex flex-col items-center justify-center">
+                    <button id="next-step-btn" class="w-full bg-blue-600 text-white font-bold py-4 px-6 rounded-lg text-xl hover:bg-blue-700 transition-transform transform hover:scale-105 shadow-lg">התחל פרוטוקול</button>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="text-center mt-8 text-gray-500">
+            <p>פותח כדי להמחיש את עקרונות המטלה בקריפטוגרפיה.</p>
+        </footer>
+    </div>
+
+    <script>
+        const state = {
+            currentStep: 0,
+            steps: [
+                { title: "שלב 1: פתיחת חיבור", text: "הלקוח יוזם חיבור TCP לשרת. זהו הבסיס לכל התקשורת שתבוא. כעת נוצר ערוץ תקשורת ראשוני, אך הוא עדיין אינו מאובטח.", button: "הבא: בקשת תעודה" },
+                { title: "שלב 2 ו-3: שליחת תעודת אישור", text: "הלקוח מבקש מהשרת להזדהות. השרת שולח בחזרה את תעודת האישור שלו. התעודה מכילה את המפתח הציבורי של השרת ומידע נוסף, והיא חתומה דיגיטלית על ידי רשות אישורים (CA).", button: "הבא: אימות התעודה" },
+                { title: "שלב 4: אימות התעודה", text: "הלקוח בודק את חתימת ה-CA על התעודה באמצעות המפתח הציבורי של ה-CA, שמותקן אצלו מראש. אם החתימה תקינה, הלקוח יכול לסמוך על כך שהמפתח הציבורי בתעודה אכן שייך לשרת.", button: "הבא: יצירת מפתח סימטרי" },
+                { title: "שלב 5א': הצפנת מפתח סימטרי", text: "כעת, כשהלקוח סומך על המפתח הציבורי של השרת, הוא מייצר מפתח סימטרי חד-פעמי (מפתח AES). מפתח זה ישמש להצפנה מהירה ויעילה של המשך התקשורת.", button: "הבא: שליחת המפתח המוצפן" },
+                { title: "שלב 5ב': שליחת המפתח המוצפן", text: "הלקוח מצפין את מפתח ה-AES באמצעות המפתח הציבורי של השרת ושולח אותו. רק השרת, שמחזיק במפתח הפרטי המתאים, יכול לפענח את ההודעה ולקבל את מפתח ה-AES. זהו לב ההצפנה ההיברידית.", button: "הבא: אימות משתמש" },
+                { title: "שלב 6: אימות משתמש", text: "הערוץ המאובטח נוצר! כעת הלקוח יכול לשלוח בבטחה את שם המשתמש והסיסמה שלו כשהם מוצפנים באמצעות מפתח ה-AES המשותף. השרת מפענח ומאמת את הפרטים.", button: "הבא: שליחת מידע מאובטח" },
+                { title: "שלב 7: שליחת מידע מאובטח", text: "לאחר אימות מוצלח, השרת שולח ללקוח את המידע הרגיש (למשל, תמונות) כשהוא מוצפן באמצעות מפתח ה-AES. הלקוח מפענח את המידע ומציג אותו. התקשורת כולה מאובטחת מקצה לקצה.", button: "התחל מחדש" },
+            ]
+        };
+
+        const nextStepBtn = document.getElementById('next-step-btn');
+        const explanationTitle = document.getElementById('explanation-title');
+        const explanationText = document.getElementById('explanation-text');
+        const centerStage = document.getElementById('center-stage');
+
+        nextStepBtn.addEventListener('click', () => {
+            state.currentStep++;
+            if (state.currentStep > state.steps.length) {
+                state.currentStep = 0;
+                location.reload(); // Easiest way to reset the state
+                return;
+            }
+            runStep(state.currentStep);
+        });
+
+        function runStep(step) {
+            const stepData = state.steps[step - 1] || { title: "ברוכים הבאים!", text: "יישום זה ידגים את תהליך התקשורת המאובטחת בין לקוח לשרת. לחצו על כפתור 'התחל פרוטוקול' כדי להתחיל את השלב הראשון.", button: "התחל פרוטוקול" };
+            
+            explanationTitle.textContent = stepData.title;
+            explanationText.textContent = stepData.text;
+            nextStepBtn.textContent = stepData.button;
+
+            // Clear previous animations/packets
+            centerStage.innerHTML = '';
+            document.querySelectorAll('.highlight-border').forEach(el => el.classList.remove('highlight-border'));
+
+            switch(step) {
+                case 1: // Connection
+                    document.getElementById('client-ca-key').classList.remove('hidden');
+                    document.getElementById('server-keys').classList.remove('hidden');
+                    createPacket('חיבור TCP', 'from-client', `
+                        <div class="w-2 h-full bg-blue-400 absolute top-0 left-1/2 -ml-1 opacity-50"></div>
+                        <div class="w-2 h-full bg-gray-400 absolute top-0 right-1/2 -mr-1 opacity-50"></div>
+                    `, false);
+                    break;
+                case 2: // Certificate
+                    createPacket('תעודת שרת 📜', 'from-server', `
+                        <div class="p-2 text-sm text-left">
+                           <p><strong>Server:</strong> MySecureServer</p>
+                           <p><strong>Issuer:</strong> MyFakeCA</p>
+                           <p class="truncate"><strong>Public Key:</strong> 🔑 MIIB...AQAB</p>
+                           <p class="text-red-600 truncate"><strong>Signature:</strong> ✍️ 4a1b...</p>
+                        </div>
+                    `);
+                    break;
+                case 3: // Verification
+                    const clientStorage = document.getElementById('client-storage');
+                    clientStorage.classList.add('highlight-border');
+                    const verificationText = document.createElement('div');
+                    verificationText.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-green-100 text-green-800 p-4 rounded-lg shadow-lg fade-in';
+                    verificationText.innerHTML = '<p class="text-2xl font-bold">✔ אימות החתימה הצליח!</p>';
+                    centerStage.appendChild(verificationText);
+                    break;
+                case 4: // Generate AES
+                    const clientAesKeyEl = document.getElementById('client-aes-key');
+                    clientAesKeyEl.classList.remove('hidden');
+                    clientAesKeyEl.classList.add('highlight-border');
+                    const aesKeyText = document.createElement('div');
+                    aesKeyText.className = 'absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 bg-blue-100 p-4 rounded-lg shadow-lg fade-in';
+                    aesKeyText.innerHTML = '<p class="text-xl font-bold">🔑 יצירת מפתח AES</p>';
+                    centerStage.appendChild(aesKeyText);
+                    break;
+                case 5: // Send Encrypted AES
+                    createPacket('מפתח AES מוצפן 🔒', 'from-client', `
+                        <div class="p-2 text-sm">
+                           <p>נשלח לשרת...</p>
+                           <p class="text-gray-400 truncate">a5ef12...b98d</p>
+                        </div>
+                    `);
+                    break;
+                case 6: // User Auth
+                    document.getElementById('server-aes-key').classList.remove('hidden');
+                    document.getElementById('server-aes-key').classList.add('highlight-border');
+                    createPacket('אימות משתמש 👤', 'from-client', `
+                         <div class="p-2 text-sm">
+                           <p>user: <span class="text-gray-400">f3...</span></p>
+                           <p>pass: <span class="text-gray-400">c1...</span></p>
+                        </div>
+                    `);
+                    break;
+                case 7: // Secure Data
+                    document.getElementById('client-images').classList.remove('hidden');
+                    createPacket('תמונות מוצפנות 🖼️🔒', 'from-server', `
+                         <div class="p-2 text-sm">
+                           <p>image1.jpg: <span class="text-gray-400">...</span></p>
+                           <p>image2.jpg: <span class="text-gray-400">...</span></p>
+                        </div>
+                    `);
+                    break;
+            }
+        }
+
+        function createPacket(title, direction, content, hasTitle=true) {
+            const packet = document.createElement('div');
+            packet.className = 'packet absolute bg-white p-3 rounded-lg w-48 md:w-64 z-10';
+            
+            if (hasTitle) {
+                packet.innerHTML = `<h4 class="font-bold text-center border-b pb-1 mb-2">${title}</h4>${content}`;
+            } else {
+                packet.innerHTML = content;
+            }
+            
+            if (direction === 'from-client') {
+                packet.style.left = 'calc(33% - 6rem)';
+                packet.style.top = '50%';
+                packet.style.transform = 'translateY(-50%)';
+            } else { // from-server
+                packet.style.right = 'calc(33% - 6rem)';
+                packet.style.top = '50%';
+                packet.style.transform = 'translateY(-50%)';
+            }
+            
+            centerStage.appendChild(packet);
+
+            // Animate packet
+            requestAnimationFrame(() => {
+                if (direction === 'from-client') {
+                    packet.style.left = 'calc(66% - 6rem)';
+                } else { // from-server
+                    packet.style.right = 'calc(66% - 6rem)';
+                }
+            });
+        }
+        
+    </script>
+</body>
+</html>
